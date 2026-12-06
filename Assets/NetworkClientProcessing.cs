@@ -22,6 +22,32 @@ static public class NetworkClientProcessing
             gameLogic.UpdateErrorMsg();
         }
 
+        else if (signifier == ServerToClientSignals.AccountCreationFailedDueToNonUniqueName)
+        {
+            gameLogic.UpdateErrorMsg();
+        }
+
+
+        else if (signifier == ServerToClientSignals.AccountLoginSuccess)
+        {
+            gameLogic.ProgressPlayerStateIntoLobby();
+        }
+
+        else if (signifier == ServerToClientSignals.AccountLoginFailedDueToNotFindingName)
+        {
+            gameLogic.UpdateErrorMsg2();
+        }
+
+        else if (signifier == ServerToClientSignals.AccountLoginFailedDueToIncorrectPassword)
+        {
+            gameLogic.UpdateErrorMsg3();
+        }
+
+
+        //         public const int  = 3;
+        // public const int  = 4;
+        // public const int  = 5;
+
         //gameLogic.DoSomething();
 
     }
@@ -82,12 +108,16 @@ static public class NetworkClientProcessing
 static public class ClientToServerSignals
 {
     public const int CreateAccount = 1;
+    public const int AccountLogin = 2;
 }
 
 static public class ServerToClientSignals
 {
     public const int AccountCreationSuccess = 1;
     public const int AccountCreationFailedDueToNonUniqueName = 2;
+    public const int AccountLoginSuccess = 3;
+    public const int AccountLoginFailedDueToNotFindingName = 4;
+    public const int AccountLoginFailedDueToIncorrectPassword = 5;
 }
 
 #endregion

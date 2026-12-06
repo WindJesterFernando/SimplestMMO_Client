@@ -151,6 +151,16 @@ public class GameLogic : MonoBehaviour
 
         Debug.Log(loginAccountNameInput.text);
         Debug.Log(loginAccountPasswordInput.text);
+
+        if (loginAccountNameInput.text == "")
+        {
+            loginAccountErrorDisplayText.text = "User name is empty!";
+        }
+        else
+        {
+            //send msg to server to create account
+            NetworkClientProcessing.SendMessageToServer(ClientToServerSignals.AccountLogin + "," + loginAccountNameInput.text + "," + loginAccountPasswordInput.text, TransportPipeline.ReliableAndInOrder);
+        }
     }
 
     private void LoginAccountBackButtonClick()
@@ -171,6 +181,16 @@ public class GameLogic : MonoBehaviour
         createAccountErrorDisplayText.text = "Error, name already in use";
     }
 
+    public void UpdateErrorMsg2()
+    {
+        loginAccountErrorDisplayText.text = "Error, AccountLoginFailedDueToNotFindingName";
+    }
+
+    public void UpdateErrorMsg3()
+    {
+        loginAccountErrorDisplayText.text = "Error, AccountLoginFailedDueToIncorrectPassword";
+    }
+
 }
 
 
@@ -183,7 +203,8 @@ public class GameLogic : MonoBehaviour
 //server saves new user account name/password
 //on server load, load all accounts
 //on account creation success, change clients state
-
 //display non-unique user name error msg
+
+//support login
 
 //prevent user name creation that contains funky stuff
