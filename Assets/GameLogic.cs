@@ -26,6 +26,9 @@ public class GameLogic : MonoBehaviour
     Button loginAccountBackButton;
     TMP_Text loginAccountErrorDisplayText;
 
+
+    GameObject lobbyUI;
+
     void Start()
     {
         NetworkClientProcessing.SetGameLogic(this);
@@ -70,6 +73,10 @@ public class GameLogic : MonoBehaviour
                 loginAccountBackButton = go.GetComponent<Button>();
             else if (go.name == "LoginAccountErrorDisplayText")
                 loginAccountErrorDisplayText = go.GetComponent<TMP_Text>();
+
+
+            else if (go.name == "LobbyUI")
+                lobbyUI = go;
         }
 
         // Debug.Log(titleScreenUI.name);
@@ -116,6 +123,20 @@ public class GameLogic : MonoBehaviour
         Debug.Log(createAccountNameInput.text);
         Debug.Log(createAccountPasswordInput.text);
         Debug.Log(createAccountPasswordVerifyInput.text);
+
+        if (createAccountNameInput.text == "")
+        {
+            createAccountErrorDisplayText.text = "User name is empty!";
+        }
+        else if (createAccountPasswordInput.text != createAccountPasswordVerifyInput.text)
+        {
+            createAccountErrorDisplayText.text = "Passwords do not match!";
+        }
+        else
+        {
+            //send msg to server to create account
+            NetworkClientProcessing.SendMessageToServer(ClientToServerSignals.CreateAccount + "," + createAccountNameInput.text + "," + createAccountPasswordInput.text, TransportPipeline.ReliableAndInOrder);
+        }
     }
 
     private void CreateAccountBackButtonClick()
@@ -138,4 +159,31 @@ public class GameLogic : MonoBehaviour
         loginAccountUI.SetActive(false);
     }
 
+    public void ProgressPlayerStateIntoLobby()
+    {
+        lobbyUI.SetActive(true);
+        createAccountUI.SetActive(false);
+        loginAccountUI.SetActive(false);
+    }
+
+    public void UpdateErrorMsg()
+    {
+        createAccountErrorDisplayText.text = "Error, name already in use";
+    }
+
 }
+
+
+//Check if password and password verification match, if not, provide error msg
+//send to server: account creation request with name and password
+//create list of accounts on server
+//server checks if name is unique
+//send back: failure if name already exists
+//send back: success if account was created
+//server saves new user account name/password
+//on server load, load all accounts
+//on account creation success, change clients state
+
+//display non-unique user name error msg
+
+//prevent user name creation that contains funky stuff

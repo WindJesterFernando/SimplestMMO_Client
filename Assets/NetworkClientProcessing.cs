@@ -13,14 +13,14 @@ static public class NetworkClientProcessing
         string[] csv = msg.Split(',');
         int signifier = int.Parse(csv[0]);
 
-        // if (signifier == ServerToClientSignifiers.asd)
-        // {
-
-        // }
-        // else if (signifier == ServerToClientSignifiers.asd)
-        // {
-
-        // }
+        if (signifier == ServerToClientSignals.AccountCreationSuccess)
+        {
+            gameLogic.ProgressPlayerStateIntoLobby();
+        }
+        else if (signifier == ServerToClientSignals.AccountCreationFailedDueToNonUniqueName)
+        {
+            gameLogic.UpdateErrorMsg();
+        }
 
         //gameLogic.DoSomething();
 
@@ -78,15 +78,16 @@ static public class NetworkClientProcessing
 
 }
 
-#region Protocol Signifiers
-static public class ClientToServerSignifiers
+#region Network Msg Signals
+static public class ClientToServerSignals
 {
-    public const int asd = 1;
+    public const int CreateAccount = 1;
 }
 
-static public class ServerToClientSignifiers
+static public class ServerToClientSignals
 {
-    public const int asd = 1;
+    public const int AccountCreationSuccess = 1;
+    public const int AccountCreationFailedDueToNonUniqueName = 2;
 }
 
 #endregion
