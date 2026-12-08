@@ -279,7 +279,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 83760564}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a839070b911304fc487c4376db2dae35, type: 3}
+  m_Script: {fileID: 11500000, guid: c498492c7f3f445aab83fa312a890cd4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameLogic
 --- !u!4 &83760567

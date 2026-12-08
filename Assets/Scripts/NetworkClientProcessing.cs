@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
 
 static public class NetworkClientProcessing
@@ -15,26 +16,26 @@ static public class NetworkClientProcessing
 
         if (signifier == ServerToClientSignals.AccountCreationSuccess)
         {
-            gameLogic.PushGameStateStack(GameState.Lobby);
+            gameStateManager.PushGameStateStack(gameStateManager.lobbyState);
         }
         else if (signifier == ServerToClientSignals.AccountCreationFailedDueToNonUniqueName)
         {
-            gameLogic.SetCreateAccountErrorMsg("Error, name already in use");
+            gameStateManager.accountCreationState.SetCreateAccountErrorMsg("Error, name already in use");
         }
 
         else if (signifier == ServerToClientSignals.AccountLoginSuccess)
         {
-            gameLogic.PushGameStateStack(GameState.Lobby);
+            gameStateManager.PushGameStateStack(gameStateManager.lobbyState);
         }
 
         else if (signifier == ServerToClientSignals.AccountLoginFailedDueToNotFindingName)
         {
-            gameLogic.SetLoginAccountErrorMsg("Error, AccountLoginFailedDueToNotFindingName");
+            gameStateManager.accountLoginState.SetLoginAccountErrorMsg("Error, AccountLoginFailedDueToNotFindingName");
         }
 
         else if (signifier == ServerToClientSignals.AccountLoginFailedDueToIncorrectPassword)
         {
-            gameLogic.SetLoginAccountErrorMsg("Error, AccountLoginFailedDueToIncorrectPassword");
+            gameStateManager.accountLoginState.SetLoginAccountErrorMsg("Error, AccountLoginFailedDueToIncorrectPassword");
         }
 
     }
@@ -72,7 +73,7 @@ static public class NetworkClientProcessing
 
     #region Setup
     static NetworkClient networkClient;
-    static GameLogic gameLogic;
+    static GameStateManager gameStateManager;
 
     static public void SetNetworkedClient(NetworkClient NetworkClient)
     {
@@ -82,9 +83,9 @@ static public class NetworkClientProcessing
     {
         return networkClient;
     }
-    static public void SetGameLogic(GameLogic GameLogic)
+    static public void SetGameLogic(GameStateManager gameStateManager)
     {
-        gameLogic = GameLogic;
+        NetworkClientProcessing.gameStateManager = gameStateManager;
     }
 
     #endregion
