@@ -4,8 +4,6 @@ using TMPro;
 
 public class AccountLoginState : AbstractGameState
 {
-    GameStateManager gameStateManager;
-
     GameObject loginAccountUI;
     TMP_InputField loginAccountNameInput;
     TMP_InputField loginAccountPasswordInput;
@@ -13,10 +11,8 @@ public class AccountLoginState : AbstractGameState
     Button loginAccountBackButton;
     TMP_Text loginAccountErrorDisplayText;
 
-    public AccountLoginState(GameStateManager gameStateManager)
+    public AccountLoginState()
     {
-        this.gameStateManager = gameStateManager;
-
         GameObject[] allObjects = Object.FindObjectsByType<GameObject>(FindObjectsInactive.Include, FindObjectsSortMode.None);
 
         foreach (GameObject go in allObjects)
@@ -50,29 +46,39 @@ public class AccountLoginState : AbstractGameState
 
     private void LoginAccountSubmitButtonClick()
     {
-        Debug.Log("Loging into Account (but not actually)");
-
-        Debug.Log(loginAccountNameInput.text);
-        Debug.Log(loginAccountPasswordInput.text);
-
         if (loginAccountNameInput.text == "")
         {
             loginAccountErrorDisplayText.text = "User name is empty!";
         }
         else
         {
-            //send msg to server to create account
             NetworkClientProcessing.SendMessageToServer(ClientToServerSignals.AccountLogin + "," + loginAccountNameInput.text + "," + loginAccountPasswordInput.text, TransportPipeline.ReliableAndInOrder);
         }
     }
 
     private void LoginAccountBackButtonClick()
     {
-        gameStateManager.PopGameStateStack();
+        GameStateManager.PopGameStateStack();
     }
 
     public void SetLoginAccountErrorMsg(string errorMsg)
     {
         loginAccountErrorDisplayText.text = errorMsg;
+    }
+
+    public override void ProcessNetworkMsg(int signal, string[] csv)
+    {
+        if (signal == ServerToClientSignals.AccountLoginSuccess)
+        {
+            GameStateManager.PushGameStateStack(GameState.Lobby);
+        }
+        else if (signal == ServerToClientSignals.AccountLoginFailedDueToNotFindingName)
+        {
+            loginAccountErrorDisplayText.text = "Error, AccountLoginFailedDueToNotFindingName";
+        }
+        else if (signal == ServerToClientSignals.AccountLoginFailedDueToIncorrectPassword)
+        {
+            loginAccountErrorDisplayText.text = "Error, AccountLoginFailedDueToIncorrectPassword";
+        }
     }
 }

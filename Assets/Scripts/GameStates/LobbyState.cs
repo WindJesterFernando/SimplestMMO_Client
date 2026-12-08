@@ -4,14 +4,10 @@ using TMPro;
 
 public class LobbyState : AbstractGameState
 {
-    GameStateManager gameStateManager;
-
     GameObject lobbyUI;
 
-    public LobbyState(GameStateManager gameStateManager)
+    public LobbyState()
     {
-        this.gameStateManager = gameStateManager;
-
         GameObject[] allObjects = Object.FindObjectsByType<GameObject>(FindObjectsInactive.Include, FindObjectsSortMode.None);
 
         foreach (GameObject go in allObjects)
@@ -25,9 +21,15 @@ public class LobbyState : AbstractGameState
     {
         lobbyUI.SetActive(true);
     }
+
     public override void ExitGameState()
     {
         lobbyUI.SetActive(false);
+    }
+
+    public override void ProcessNetworkMsg(int signal, string[] csv)
+    {
+        
     }
 
 }

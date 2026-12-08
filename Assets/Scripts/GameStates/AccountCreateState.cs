@@ -4,7 +4,6 @@ using TMPro;
 
 public class AccountCreationState : AbstractGameState
 {
-    GameStateManager gameStateManager;
     GameObject createAccountUI;
     TMP_InputField createAccountNameInput;
     TMP_InputField createAccountPasswordInput;
@@ -13,10 +12,8 @@ public class AccountCreationState : AbstractGameState
     Button createAccountBackButton;
     TMP_Text createAccountErrorDisplayText;
 
-    public AccountCreationState(GameStateManager gameStateManager)
+    public AccountCreationState()
     {
-        this.gameStateManager = gameStateManager;
-
         GameObject[] allObjects = Object.FindObjectsByType<GameObject>(FindObjectsInactive.Include, FindObjectsSortMode.None);
 
         foreach (GameObject go in allObjects)
@@ -52,12 +49,6 @@ public class AccountCreationState : AbstractGameState
 
     private void CreateAccountConfirmButtonClick()
     {
-        Debug.Log("Creating Account (but not actually)");
-
-        Debug.Log(createAccountNameInput.text);
-        Debug.Log(createAccountPasswordInput.text);
-        Debug.Log(createAccountPasswordVerifyInput.text);
-
         if (createAccountNameInput.text == "")
         {
             createAccountErrorDisplayText.text = "User name is empty!";
@@ -75,12 +66,24 @@ public class AccountCreationState : AbstractGameState
 
     private void CreateAccountBackButtonClick()
     {
-        gameStateManager.PopGameStateStack();
+        GameStateManager.PopGameStateStack();
     }
 
     public void SetCreateAccountErrorMsg(string errorMsg)
     {
         createAccountErrorDisplayText.text = errorMsg;
+    }
+
+    public override void ProcessNetworkMsg(int signal, string[] csv)
+    {
+        if (signal == ServerToClientSignals.AccountCreationSuccess)
+        {
+            GameStateManager.PushGameStateStack(GameState.Lobby);
+        }
+        else if (signal == ServerToClientSignals.AccountCreationFailedDueToNonUniqueName)
+        {
+            createAccountErrorDisplayText.text = "Error, name already in use";
+        }
     }
 
 }

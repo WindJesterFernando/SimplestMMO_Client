@@ -1,40 +1,29 @@
-using System.Collections;
 using System.Collections.Generic;
-using TMPro;
-using UnityEngine;
-using UnityEngine.UI;
 
-public partial class GameStateManager : MonoBehaviour
+public static class GameStateManager
 {
-    public TitleScreenState titleScreenState;
-    public AccountCreationState accountCreationState;
-    public AccountLoginState accountLoginState;
-    public LobbyState lobbyState;
-    Stack<AbstractGameState> gameStateStack;
+    static Stack<AbstractGameState> gameStateStack;
+    static Dictionary<GameState, AbstractGameState> gameStateEnumToInstanceLookUp;
 
-    void Start()
+    public static void Init()
     {
-        Debug.Log(typeof(TitleScreenState));
-
-        NetworkClientProcessing.SetGameLogic(this);
-
-        titleScreenState = new TitleScreenState(this);
-        accountCreationState = new AccountCreationState(this);
-        accountLoginState = new AccountLoginState(this);
-        lobbyState = new LobbyState(this);
-
         gameStateStack = new Stack<AbstractGameState>();
-        PushGameStateStack(titleScreenState);
+
+        gameStateEnumToInstanceLookUp = new Dictionary<GameState, AbstractGameState>();
+        gameStateEnumToInstanceLookUp.Add(GameState.Title, new TitleScreenState());
+        gameStateEnumToInstanceLookUp.Add(GameState.AccountCreation, new AccountCreationState());
+        gameStateEnumToInstanceLookUp.Add(GameState.AccountLogin, new AccountLoginState());
+        gameStateEnumToInstanceLookUp.Add(GameState.Lobby, new LobbyState());
+
+        PushGameStateStack(GameState.Title);
     }
 
-    void Update()
+    public static void StateUpdate()
     {
-        // if (Input.GetKeyDown(KeyCode.A))
-        //     NetworkClientProcessing.SendMessageToServer("3,Hello server's world, sincerely your network client", TransportPipeline.ReliableAndInOrder);
-
+        gameStateStack.Peek().StateUpdate();
     }
 
-    public void PushGameStateStack(AbstractGameState newGameState)
+    public static void PushGameStateStack(GameState newGameState)
     {
         if (gameStateStack.Count > 0)
         {
@@ -42,12 +31,13 @@ public partial class GameStateManager : MonoBehaviour
             oldGameState.ExitGameState();
         }
 
-        gameStateStack.Push(newGameState);
+        AbstractGameState newGameStateInstance = gameStateEnumToInstanceLookUp[newGameState];
 
-        newGameState.EnterGameState();
+        gameStateStack.Push(newGameStateInstance);
+        newGameStateInstance.EnterGameState();
     }
 
-    public void PopGameStateStack()
+    public static void PopGameStateStack()
     {
         AbstractGameState oldGameState = gameStateStack.Peek();
         oldGameState.ExitGameState();
@@ -58,8 +48,17 @@ public partial class GameStateManager : MonoBehaviour
         newGameState.EnterGameState();
     }
 
-}
+    public static void ProcessNetworkMsgFromServer(int signal, string[] csv)
+    {
+        gameStateStack.Peek().ProcessNetworkMsg(signal, csv);
 
+        // foreach (AbstractGameState ags in gameStateStack)
+        // {
+        //     ags.ProcessNetworkMsg(signal, csv);
+        // }
+    }
+
+}
 
 public enum GameState
 {
@@ -71,17 +70,12 @@ public enum GameState
     //...
 }
 
-//Check if password and password verification match, if not, provide error msg
-//send to server: account creation request with name and password
-//create list of accounts on server
-//server checks if name is unique
-//send back: failure if name already exists
-//send back: success if account was created
-//server saves new user account name/password
-//on server load, load all accounts
-//on account creation success, change clients state
-//display non-unique user name error msg
+//make game state manager public and static 
+//implement use of game state enums
+//make network msg handling contained to the state class that is responsible for it and not in NetworkClientProcessing
 
-//support login
+//add new state: Waiting for Server Connection
 
-//prevent user name creation that contains funky stuff
+//ponder: using queue for game state changes and re-implementing foreach loop through stateStack for network msg processing
+
+

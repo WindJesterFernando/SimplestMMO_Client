@@ -12,32 +12,9 @@ static public class NetworkClientProcessing
         Debug.Log("Network msg received =  " + msg + ", from pipeline = " + pipeline);
 
         string[] csv = msg.Split(',');
-        int signifier = int.Parse(csv[0]);
+        int signal = int.Parse(csv[0]);
 
-        if (signifier == ServerToClientSignals.AccountCreationSuccess)
-        {
-            gameStateManager.PushGameStateStack(gameStateManager.lobbyState);
-        }
-        else if (signifier == ServerToClientSignals.AccountCreationFailedDueToNonUniqueName)
-        {
-            gameStateManager.accountCreationState.SetCreateAccountErrorMsg("Error, name already in use");
-        }
-
-        else if (signifier == ServerToClientSignals.AccountLoginSuccess)
-        {
-            gameStateManager.PushGameStateStack(gameStateManager.lobbyState);
-        }
-
-        else if (signifier == ServerToClientSignals.AccountLoginFailedDueToNotFindingName)
-        {
-            gameStateManager.accountLoginState.SetLoginAccountErrorMsg("Error, AccountLoginFailedDueToNotFindingName");
-        }
-
-        else if (signifier == ServerToClientSignals.AccountLoginFailedDueToIncorrectPassword)
-        {
-            gameStateManager.accountLoginState.SetLoginAccountErrorMsg("Error, AccountLoginFailedDueToIncorrectPassword");
-        }
-
+        GameStateManager.ProcessNetworkMsgFromServer(signal, csv);
     }
 
     static public void SendMessageToServer(string msg, TransportPipeline pipeline)
@@ -73,7 +50,6 @@ static public class NetworkClientProcessing
 
     #region Setup
     static NetworkClient networkClient;
-    static GameStateManager gameStateManager;
 
     static public void SetNetworkedClient(NetworkClient NetworkClient)
     {
@@ -82,10 +58,6 @@ static public class NetworkClientProcessing
     static public NetworkClient GetNetworkedClient()
     {
         return networkClient;
-    }
-    static public void SetGameLogic(GameStateManager gameStateManager)
-    {
-        NetworkClientProcessing.gameStateManager = gameStateManager;
     }
 
     #endregion

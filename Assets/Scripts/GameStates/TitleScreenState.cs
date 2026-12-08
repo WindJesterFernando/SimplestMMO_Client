@@ -2,15 +2,12 @@ using UnityEngine;
 using UnityEngine.UI;
 public class TitleScreenState : AbstractGameState
 {
-    GameStateManager gameStateManager;
     GameObject titleScreenUI;
     Button createAccountButton;
     Button loginToAccountButton;
 
-    public TitleScreenState(GameStateManager gameStateManager)
+    public TitleScreenState()
     {
-        this.gameStateManager = gameStateManager;
-
         GameObject[] allObjects = Object.FindObjectsByType<GameObject>(FindObjectsInactive.Include, FindObjectsSortMode.None);
 
         foreach (GameObject go in allObjects)
@@ -31,7 +28,7 @@ public class TitleScreenState : AbstractGameState
     {
         titleScreenUI.SetActive(true);
     }
-    
+
     public override void ExitGameState()
     {
         titleScreenUI.SetActive(false);
@@ -39,11 +36,12 @@ public class TitleScreenState : AbstractGameState
 
     private void CreateAccountButtonClick()
     {
-        gameStateManager.PushGameStateStack(gameStateManager.accountCreationState);
+        GameStateManager.PushGameStateStack(GameState.AccountCreation);
     }
 
     private void LoginToAccountButtonClick()
     {
-        gameStateManager.PushGameStateStack(gameStateManager.accountLoginState);
+        GameStateManager.PushGameStateStack(GameState.AccountLogin);
     }
+    
 }
