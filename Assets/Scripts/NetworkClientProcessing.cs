@@ -15,40 +15,27 @@ static public class NetworkClientProcessing
 
         if (signifier == ServerToClientSignals.AccountCreationSuccess)
         {
-            gameLogic.ProgressPlayerStateIntoLobby();
+            gameLogic.PushGameStateStack(GameState.Lobby);
         }
         else if (signifier == ServerToClientSignals.AccountCreationFailedDueToNonUniqueName)
         {
-            gameLogic.UpdateErrorMsg();
+            gameLogic.SetCreateAccountErrorMsg("Error, name already in use");
         }
-
-        else if (signifier == ServerToClientSignals.AccountCreationFailedDueToNonUniqueName)
-        {
-            gameLogic.UpdateErrorMsg();
-        }
-
 
         else if (signifier == ServerToClientSignals.AccountLoginSuccess)
         {
-            gameLogic.ProgressPlayerStateIntoLobby();
+            gameLogic.PushGameStateStack(GameState.Lobby);
         }
 
         else if (signifier == ServerToClientSignals.AccountLoginFailedDueToNotFindingName)
         {
-            gameLogic.UpdateErrorMsg2();
+            gameLogic.SetLoginAccountErrorMsg("Error, AccountLoginFailedDueToNotFindingName");
         }
 
         else if (signifier == ServerToClientSignals.AccountLoginFailedDueToIncorrectPassword)
         {
-            gameLogic.UpdateErrorMsg3();
+            gameLogic.SetLoginAccountErrorMsg("Error, AccountLoginFailedDueToIncorrectPassword");
         }
-
-
-        //         public const int  = 3;
-        // public const int  = 4;
-        // public const int  = 5;
-
-        //gameLogic.DoSomething();
 
     }
 
@@ -105,6 +92,7 @@ static public class NetworkClientProcessing
 }
 
 #region Network Msg Signals
+
 static public class ClientToServerSignals
 {
     public const int CreateAccount = 1;

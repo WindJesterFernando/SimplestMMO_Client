@@ -4,7 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class GameLogic : MonoBehaviour
+public partial class GameLogic : MonoBehaviour
 {
     GameObject titleScreenUI;
     Button createAccountButton;
@@ -18,7 +18,6 @@ public class GameLogic : MonoBehaviour
     Button createAccountBackButton;
     TMP_Text createAccountErrorDisplayText;
 
-
     GameObject loginAccountUI;
     TMP_InputField loginAccountNameInput;
     TMP_InputField loginAccountPasswordInput;
@@ -26,19 +25,26 @@ public class GameLogic : MonoBehaviour
     Button loginAccountBackButton;
     TMP_Text loginAccountErrorDisplayText;
 
-
     GameObject lobbyUI;
+
+    Stack<GameState> gameStateStack;
 
     void Start()
     {
         NetworkClientProcessing.SetGameLogic(this);
+        FindAndAssignAllReferences();
+        AssignEventsToButtons();
 
+        gameStateStack = new Stack<GameState>();
+        PushGameStateStack(GameState.Title);
+    }
+
+    private void FindAndAssignAllReferences()
+    {
         GameObject[] allObjects = FindObjectsByType<GameObject>(FindObjectsInactive.Include, FindObjectsSortMode.None);
 
         foreach (GameObject go in allObjects)
         {
-            //Debug.Log(go.name);
-
             if (go.name == "TitleScreenUI")
                 titleScreenUI = go;
             else if (go.name == "CreateAccountButton")
@@ -78,15 +84,10 @@ public class GameLogic : MonoBehaviour
             else if (go.name == "LobbyUI")
                 lobbyUI = go;
         }
+    }
 
-        // Debug.Log(titleScreenUI.name);
-        // Debug.Log(createAccountUI.name);
-        // Debug.Log(createAccountButton.name);
-        // Debug.Log(loginToAccountButton.name);
-        //Debug.Log(createAccountErrorDisplayText.name);
-
-
-
+    private void AssignEventsToButtons()
+    {
         createAccountButton.onClick.AddListener(CreateAccountButtonClick);
         loginToAccountButton.onClick.AddListener(LoginToAccountButtonClick);
 
@@ -104,16 +105,15 @@ public class GameLogic : MonoBehaviour
 
     }
 
+    #region Button Events
     private void CreateAccountButtonClick()
     {
-        titleScreenUI.SetActive(false);
-        createAccountUI.SetActive(true);
+        PushGameStateStack(GameState.AccountCreation);
     }
 
     private void LoginToAccountButtonClick()
     {
-        titleScreenUI.SetActive(false);
-        loginAccountUI.SetActive(true);
+        PushGameStateStack(GameState.AccountLogin);
     }
 
     private void CreateAccountConfirmButtonClick()
@@ -141,8 +141,7 @@ public class GameLogic : MonoBehaviour
 
     private void CreateAccountBackButtonClick()
     {
-        titleScreenUI.SetActive(true);
-        createAccountUI.SetActive(false);
+        PopGameStateStack();
     }
 
     private void LoginAccountSubmitButtonClick()
@@ -165,34 +164,63 @@ public class GameLogic : MonoBehaviour
 
     private void LoginAccountBackButtonClick()
     {
-        titleScreenUI.SetActive(true);
-        loginAccountUI.SetActive(false);
+        PopGameStateStack();
     }
 
-    public void ProgressPlayerStateIntoLobby()
+    #endregion
+
+    public void PushGameStateStack(GameState gameState)
     {
-        lobbyUI.SetActive(true);
+        gameStateStack.Push(gameState);
+        SetupUIForCurrentGameState();
+    }
+
+    public void PopGameStateStack()
+    {
+        gameStateStack.Pop();
+        SetupUIForCurrentGameState();
+    }
+
+    private void SetupUIForCurrentGameState()
+    {
+        GameState gameState = gameStateStack.Peek();
+
+        titleScreenUI.SetActive(false);
+        lobbyUI.SetActive(false);
         createAccountUI.SetActive(false);
         loginAccountUI.SetActive(false);
+
+        if (gameState == GameState.Title)
+            titleScreenUI.SetActive(true);
+        else if (gameState == GameState.AccountCreation)
+            createAccountUI.SetActive(true);
+        else if (gameState == GameState.AccountLogin)
+            loginAccountUI.SetActive(true);
+        else if (gameState == GameState.Lobby)
+            lobbyUI.SetActive(true);
     }
 
-    public void UpdateErrorMsg()
+    public void SetCreateAccountErrorMsg(string errorMsg)
     {
-        createAccountErrorDisplayText.text = "Error, name already in use";
+        createAccountErrorDisplayText.text = errorMsg;
     }
 
-    public void UpdateErrorMsg2()
+    public void SetLoginAccountErrorMsg(string errorMsg)
     {
-        loginAccountErrorDisplayText.text = "Error, AccountLoginFailedDueToNotFindingName";
+        loginAccountErrorDisplayText.text = errorMsg;
     }
-
-    public void UpdateErrorMsg3()
-    {
-        loginAccountErrorDisplayText.text = "Error, AccountLoginFailedDueToIncorrectPassword";
-    }
-
 }
 
+
+public enum GameState
+{
+    Title,
+    AccountCreation,
+    AccountLogin,
+    Lobby,
+    Playing,
+    //...
+}
 
 //Check if password and password verification match, if not, provide error msg
 //send to server: account creation request with name and password
